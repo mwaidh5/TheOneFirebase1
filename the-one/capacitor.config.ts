@@ -43,10 +43,12 @@ const config: CapacitorConfig = {
       launchShowDuration: 0,
     },
     FirebaseAuthentication: {
-      // We use the native sign-in only to obtain the Google credential, then
-      // sign in with the Firebase JS SDK (single source of truth in the web app).
+      // We use the native sign-in only to obtain the Google / Apple credential,
+      // then sign in with the Firebase JS SDK (single source of truth in the web app).
       skipNativeAuth: true,
-      providers: ['google.com'],
+      // apple.com: Sign in with Apple (App Store guideline 4.8). Needs the
+      // com.apple.developer.applesignin entitlement (ios/App/App/App.entitlements).
+      providers: ['google.com', 'apple.com'],
     },
     NativePurchases: {
       // Store transactions stay unfinished until the verifyPurchase function has

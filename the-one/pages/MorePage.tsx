@@ -38,6 +38,11 @@ const MorePage: React.FC<MorePageProps> = ({ currentUser, onLogout }) => {
           <Link to="/login" className="px-6 py-3 bg-black text-white rounded-2xl text-[11px] font-black uppercase tracking-widest rtl:tracking-normal">{t('nav.login')}</Link>
           <Link to="/signup" className="px-6 py-3 bg-neutral-100 text-black rounded-2xl text-[11px] font-black uppercase tracking-widest rtl:tracking-normal">{t('nav.signup')}</Link>
         </div>
+        <div className="flex gap-4 justify-center pt-4 text-xs font-bold text-neutral-400">
+          <Link to="/privacy" className="hover:text-black underline underline-offset-2">{t('store.privacy.title')}</Link>
+          <Link to="/terms" className="hover:text-black underline underline-offset-2">{t('store.terms.title')}</Link>
+          <Link to="/delete-account" className="hover:text-black underline underline-offset-2">{t('store.delete.title')}</Link>
+        </div>
       </div>
     );
   }
@@ -58,8 +63,13 @@ const MorePage: React.FC<MorePageProps> = ({ currentUser, onLogout }) => {
 
   const settings: Row[] = [
     { to: '/profile/settings', icon: 'manage_accounts', label: t('settings.tab_personal') },
-    { to: '/profile/notifications', icon: 'notifications', label: t('nav.notifications') },
-    { to: '/profile/billing', icon: 'receipt_long', label: t('nav.billing') },
+    { to: '/profile/billing', icon: 'receipt_long', label: t('store.billing.title') },
+    { to: '/profile/settings?tab=account', icon: 'person_remove', label: t('store.delete.title') },
+  ];
+
+  const legal: Row[] = [
+    { to: '/privacy', icon: 'policy', label: t('store.privacy.title') },
+    { to: '/terms', icon: 'gavel', label: t('store.terms.title') },
   ];
 
   // Collapsible group: header row toggles its contents.
@@ -131,6 +141,8 @@ const MorePage: React.FC<MorePageProps> = ({ currentUser, onLogout }) => {
           </div>
         }
       />
+
+      <Section id="legal" icon="policy" title={t('store.legal.section')} rows={legal} />
 
       {/* Logout */}
       <button

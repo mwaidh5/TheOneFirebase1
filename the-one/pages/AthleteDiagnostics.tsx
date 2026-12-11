@@ -242,15 +242,13 @@ const AthleteDiagnostics: React.FC<AthleteDiagnosticsProps> = ({ currentUser }) 
                             </p>
                          </div>
 
-                         {(test.inputType === 'VIDEO' || test.inputType === 'IMAGE') && (
-                            <div className="aspect-video bg-neutral-900 rounded-[2rem] overflow-hidden relative border-8 border-neutral-50 shadow-inner group">
-                               <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-100 group-hover:bg-black/20 transition cursor-pointer">
-                                  {/* If demoVideoUrl exists, maybe show it? For now, mock */}
-                                  <span className="material-symbols-outlined text-white text-5xl group-hover:scale-110 transition-transform">play_circle</span>
-                               </div>
-                               <div className="absolute top-6 start-6 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
-                                  <p className="text-white text-[8px] font-black uppercase tracking-widest rtl:tracking-normal flex items-center gap-2">
-                                     <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span> {t('diag.coach_demo')}
+                         {/* Coach's demo video — only when one was actually provided (no placeholder player). */}
+                         {(test.inputType === 'VIDEO' || test.inputType === 'IMAGE') && test.demoVideoUrl && (
+                            <div className="aspect-video bg-neutral-900 rounded-[2rem] overflow-hidden relative border-8 border-neutral-50 shadow-inner">
+                               <video src={test.demoVideoUrl} controls playsInline preload="metadata" className="w-full h-full object-contain bg-black" />
+                               <div className="absolute top-6 start-6 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 pointer-events-none">
+                                  <p className="text-white text-[8px] font-black uppercase tracking-widest rtl:tracking-normal">
+                                     {t('diag.coach_demo')}
                                   </p>
                                </div>
                             </div>

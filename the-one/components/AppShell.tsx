@@ -85,7 +85,9 @@ const AppShell: React.FC<AppShellProps> = ({
   const showFooter = false;
   // Menu sub-pages (messages, nutrition, settings, …) are reached from the
   // Settings hub and otherwise have no way back, so give them a back button.
-  const showBack = showBottomNav && path.startsWith('/profile');
+  // The legal pages are opened from the menu and from the sign-in screens.
+  const isLegal = ['/privacy', '/terms', '/delete-account'].includes(path);
+  const showBack = showBottomNav && (path.startsWith('/profile') || isLegal);
 
   return (
     <div className="flex flex-col min-h-screen">

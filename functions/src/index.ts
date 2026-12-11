@@ -287,3 +287,6 @@ export { analyzeFoodPhoto } from './foodPhoto';
 
 // In-app purchases: App Store / Google Play verification, free enrollment, refunds
 export { verifyPurchase, enrollFreeCourse, appStoreNotifications, playBillingNotifications } from './purchases';
+
+// Self-service account deletion (App Store 5.1.1(v), Google Play)
+export { deleteMyAccount } from './account';

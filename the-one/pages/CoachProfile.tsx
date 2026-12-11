@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, Navigate } from 'react-router-dom';
 import { COACHES, COURSES } from '../constants';
 import { useT } from '../i18n/I18nContext';
 
@@ -8,6 +8,9 @@ const CoachProfile: React.FC = () => {
   const { id } = useParams();
   const { t } = useT();
   const coach = COACHES.find(c => c.id === id) || COACHES[0];
+
+  // No coach data (the list is empty or the id is unknown): don't crash.
+  if (!coach) return <Navigate to="/coaches" replace />;
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
@@ -60,24 +63,6 @@ const CoachProfile: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <h2 className="text-2xl font-bold font-display uppercase mb-6">{t('coach_profile.athlete_stories')}</h2>
-            <div className="bg-black text-white rounded-3xl p-10 relative overflow-hidden shadow-2xl">
-              <span className="material-symbols-outlined text-8xl absolute -top-4 -end-4 text-white/10 select-none rotate-12">format_quote</span>
-              <div className="relative z-10 space-y-8">
-                <p className="text-xl md:text-2xl font-light italic rtl:not-italic leading-relaxed">
-                  {t('coach_profile.testimonial')}
-                </p>
-                <div className="flex items-center gap-4 border-t border-white/20 pt-8">
-                  <div className="w-12 h-12 rounded-full bg-gray-700 bg-cover bg-center border-2 border-white" style={{backgroundImage: 'url(https://picsum.photos/100/100)'}}></div>
-                  <div>
-                    <p className="font-bold text-white text-base">{t('coach_profile.testimonial_name')}</p>
-                    <p className="text-xs text-gray-400 uppercase tracking-wider rtl:tracking-normal">{t('coach_profile.member_since')}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="lg:col-span-5">
