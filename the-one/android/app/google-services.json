@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "531868004786",
+    "project_id": "theonefirebase1-42441499-db7a8",
+    "storage_bucket": "theonefirebase1-42441499-db7a8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:531868004786:android:bc4c37924dcd2c65b834ab",
+        "android_client_info": {
+          "package_name": "com.theone.training"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "531868004786-21tp1vi9dr3mm3lmdntfvbdpicc8ekpq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOjbcBquzL_OJyCQ5i7qf_gbsqJztscYo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "531868004786-21tp1vi9dr3mm3lmdntfvbdpicc8ekpq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "531868004786-8bomdvq0csiir9fe5np6f3tkavpfpiok.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.alwaidh.staff"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
