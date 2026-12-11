@@ -284,3 +284,6 @@ export { searchFoodDb, lookupFoodBarcode } from './foodSearch';
 
 // Meal photo -> foods + macros (Claude Haiku)
 export { analyzeFoodPhoto } from './foodPhoto';
+
+// In-app purchases: App Store / Google Play verification, free enrollment, refunds
+export { verifyPurchase, enrollFreeCourse, appStoreNotifications, playBillingNotifications } from './purchases';

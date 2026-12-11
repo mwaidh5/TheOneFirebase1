@@ -156,6 +156,7 @@ import { Course, Exercise, WeekProgram, DayProgram, MealPlan, CourseLevel, Media
 import AICourseGenerator from '../../components/AICourseGenerator';
 import CourseWeekBoard from '../../components/CourseWeekBoard';
 import { useUnsavedChanges, UnsavedChangesDialog } from '../../hooks/useUnsavedChanges';
+import { defaultCourseProductId, sanitizeProductId } from '../../utils/purchases';
 
 interface AddCourseProps {
   library: MediaAsset[];
@@ -187,7 +188,9 @@ const AdminAddCourse: React.FC<AddCourseProps> = ({ library, courses, exerciseLi
     enrollmentCount: 0,
     rating: 0,
     assignedCoachId: '',
-    assignedClientId: '' // New field for direct assignment
+    assignedClientId: '', // New field for direct assignment
+    iosProductId: '', // App Store product the course is sold under in the iOS app
+    androidProductId: '' // Google Play product for the Android app
   });
 
   const [weeks, setWeeks] = useState<WeekProgram[]>([
@@ -251,7 +254,9 @@ const AdminAddCourse: React.FC<AddCourseProps> = ({ library, courses, exerciseLi
           enrollmentCount: existing.enrollmentCount || 0,
           rating: existing.rating || 0,
           assignedCoachId: (existing as any).assignedCoachId || '',
-          assignedClientId: '' 
+          assignedClientId: '',
+          iosProductId: existing.iosProductId || '',
+          androidProductId: existing.androidProductId || ''
         });
         if (existing.weeks) setWeeks(existing.weeks);
         if (existing.mealPlan) setAttachedMealPlan(existing.mealPlan);
@@ -558,6 +563,18 @@ const AdminAddCourse: React.FC<AddCourseProps> = ({ library, courses, exerciseLi
                  <div className="space-y-1 text-start">
                     <label className="text-[9px] font-black uppercase text-neutral-400 ms-1">{t('builder.description')}</label>
                     <textarea rows={4} value={courseData.description} onChange={e => setCourseData({...courseData, description: e.target.value})} className="w-full bg-neutral-50 border border-neutral-100 rounded-xl p-4 font-medium text-sm outline-none resize-none" placeholder={t('builder.description_ph')} />
+                 </div>
+                 {/* In-app purchase products (App Store / Google Play) */}
+                 <div className="space-y-4 text-start pt-6 border-t border-neutral-100">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                       <h3 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><span className="material-symbols-outlined text-base">storefront</span>{t('iap.store_products')}</h3>
+                       <button type="button" onClick={() => { const def = defaultCourseProductId(courseData.id || ''); setCourseData({...courseData, iosProductId: def, androidProductId: def}); }} className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 rounded-xl text-[9px] font-black uppercase tracking-widest rtl:tracking-normal transition">{t('iap.use_default_ids')}</button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                       <div className="space-y-1"><label className="text-[9px] font-black uppercase text-neutral-400 ms-1">{t('iap.ios_product_id')}</label><input type="text" dir="ltr" value={courseData.iosProductId} placeholder={defaultCourseProductId(courseData.id || '')} onChange={e => setCourseData({...courseData, iosProductId: sanitizeProductId(e.target.value)})} className="w-full bg-neutral-50 border border-neutral-100 rounded-xl p-3 md:p-4 font-mono text-sm outline-none" /></div>
+                       <div className="space-y-1"><label className="text-[9px] font-black uppercase text-neutral-400 ms-1">{t('iap.android_product_id')}</label><input type="text" dir="ltr" value={courseData.androidProductId} placeholder={defaultCourseProductId(courseData.id || '')} onChange={e => setCourseData({...courseData, androidProductId: sanitizeProductId(e.target.value)})} className="w-full bg-neutral-50 border border-neutral-100 rounded-xl p-3 md:p-4 font-mono text-sm outline-none" /></div>
+                    </div>
+                    <p className="text-[11px] text-neutral-400 font-medium leading-relaxed">{t('iap.store_products_hint')}</p>
                  </div>
               </div>
            )}

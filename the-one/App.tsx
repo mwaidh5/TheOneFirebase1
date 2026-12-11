@@ -198,7 +198,7 @@ const App: React.FC = () => {
             <Route path="/" element={<Homepage currentUser={currentUser} settings={siteSettings} />} />
             
             <Route path="/courses" element={<Courses courses={courses} currentUser={currentUser} />} />
-            <Route path="/courses/:id" element={<CourseDetail currentUser={currentUser} courses={courses} />} />
+            <Route path="/courses/:id" element={<CourseDetail currentUser={currentUser} courses={courses} onUserUpdate={setCurrentUser} />} />
             <Route path="/custom-course" element={<CustomCourse currentUser={currentUser} />} />
             <Route path="/athlete/diagnostic/:id" element={<AthleteDiagnostics currentUser={currentUser} />} />
             <Route path="/coaches" element={<Coaches />} />
@@ -211,7 +211,7 @@ const App: React.FC = () => {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             
             <Route path="/profile" element={isLoggedIn ? <Profile currentUser={currentUser!} courses={courses} /> : <Navigate to="/login" />} />
-            <Route path="/profile/courses" element={isLoggedIn ? <MyCourses currentUser={currentUser} courses={courses} /> : <Navigate to="/login" />} />
+            <Route path="/profile/courses" element={isLoggedIn ? <MyCourses currentUser={currentUser} courses={courses} onUserUpdate={setCurrentUser} /> : <Navigate to="/login" />} />
             <Route path="/profile/messages" element={isLoggedIn ? <Chat currentUser={currentUser!} /> : <Navigate to="/login" />} />
             <Route path="/profile/nutrition" element={isLoggedIn ? <MealPlan currentUser={currentUser!} /> : <Navigate to="/login" />} />
             <Route path="/profile/vitals" element={isLoggedIn ? <UserDetails currentUser={currentUser!} /> : <Navigate to="/login" />} />
