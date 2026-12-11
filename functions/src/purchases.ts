@@ -16,7 +16,6 @@
 
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
-import { defineString } from 'firebase-functions/params';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getFirestore, FieldValue, Firestore, DocumentReference } from 'firebase-admin/firestore';
 import { readFileSync } from 'fs';
@@ -40,14 +39,12 @@ import {
 const REGION = 'me-central1';
 
 /**
- * Numeric Apple ID of the app (App Store Connect > App Information > Apple ID).
- * The default is the id codemagic.yaml publishes to (APP_STORE_APP_ID); set the
- * param (functions/.env.<projectId> or the deploy prompt) if that ever changes.
+ * Numeric Apple ID of the app (App Store Connect > App Information > Apple ID),
+ * the same id codemagic.yaml publishes to (APP_STORE_APP_ID). A plain constant
+ * rather than a deploy param: non-interactive deploys refuse a param default.
+ * An APPLE_APP_ID environment variable overrides it if the app ever changes.
  */
-const APPLE_APP_ID = defineString('APPLE_APP_ID', {
-  default: '6777401855',
-  description: 'Numeric Apple ID of The One Training in App Store Connect (App Information > Apple ID). Needed to verify App Store (Production) purchases.',
-});
+const APPLE_APP_ID = process.env.APPLE_APP_ID || '6777401855';
 
 /** Pub/Sub topic that Google Play Real-time developer notifications publish to. */
 const PLAY_RTDN_TOPIC = 'play-billing';
@@ -77,7 +74,7 @@ async function appleVerifier(environment: 'Production' | 'Sandbox'): Promise<Sig
   const lib = await import('@apple/app-store-server-library');
   let verifier: SignedDataVerifier;
   if (environment === 'Production') {
-    const appAppleId = Number(APPLE_APP_ID.value());
+    const appAppleId = Number(APPLE_APP_ID);
     if (!Number.isInteger(appAppleId) || appAppleId <= 0) {
       console.error('APPLE_APP_ID is not set: App Store purchases cannot be verified until it is.');
       throw new HttpsError('failed-precondition', 'App Store verification is not configured yet.');
