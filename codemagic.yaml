@@ -79,6 +79,27 @@ workflows:
             exit 1
           fi
           echo "Private key restored and validated."
+      - name: Enable Sign in with Apple on the App ID
+        # App.entitlements asks for com.apple.developer.applesignin, so the App
+        # ID must have the capability or the App Store profile won't match.
+        # Enabling it invalidates the old profile; the next step then creates a
+        # fresh one that includes it. Safe to re-run: if the bundle id can't be
+        # found or the capability is already on, the build carries on.
+        script: |
+          BUNDLE_RESOURCE_ID=$(app-store-connect bundle-ids list \
+            --bundle-id-identifier "com.theone.training" \
+            --strict-match-identifier \
+            --platform IOS \
+            --json 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["id"] if d else "")' 2>/dev/null || true)
+          if [ -z "$BUNDLE_RESOURCE_ID" ]; then
+            echo "Bundle id com.theone.training not found yet; fetch-signing-files --create will register it."
+            echo "WARNING: enable Sign in with Apple on it in the Apple Developer portal if signing fails."
+            exit 0
+          fi
+          app-store-connect bundle-ids enable-capabilities "$BUNDLE_RESOURCE_ID" \
+            --capability "Sign In with Apple" \
+            || echo "Could not enable Sign In with Apple (it may already be enabled) — continuing."
       - name: Fetch or create signing files
         # Reuses the cert tied to the persistent key, or creates it once.
         # Also (re)generates the App Store provisioning profile to match.

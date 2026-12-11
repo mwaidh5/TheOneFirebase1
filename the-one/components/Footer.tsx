@@ -34,9 +34,8 @@ const Footer: React.FC<FooterProps> = ({ logo }) => {
           <div className="flex flex-col gap-4">
             <h4 className="font-bold text-xs uppercase tracking-wider rtl:tracking-normal text-black">{t('footer.company')}</h4>
             <ul className="flex flex-col gap-3 text-sm text-gray-500">
-              <li><Link to="/about" className="hover:text-black transition-colors">{t('footer.about')}</Link></li>
+              <li><Link to="/contact" className="hover:text-black transition-colors">{t('footer.about')}</Link></li>
               <li><Link to="/coaches" className="hover:text-black transition-colors">{t('nav.coaches')}</Link></li>
-              <li><Link to="/contact" className="hover:text-black transition-colors">{t('nav.contact')}</Link></li>
             </ul>
           </div>
           <div className="flex flex-col gap-4">
@@ -45,6 +44,14 @@ const Footer: React.FC<FooterProps> = ({ logo }) => {
               <li><Link to="/courses" className="hover:text-black transition-colors">{t('nav.courses')}</Link></li>
               <li><Link to="/profile/nutrition" className="hover:text-black transition-colors">{t('nav.nutrition')}</Link></li>
               <li><Link to="/contact" className="hover:text-black transition-colors">{t('nav.contact')}</Link></li>
+            </ul>
+          </div>
+          <div className="flex flex-col gap-4">
+            <h4 className="font-bold text-xs uppercase tracking-wider rtl:tracking-normal text-black">{t('footer.legal')}</h4>
+            <ul className="flex flex-col gap-3 text-sm text-gray-500">
+              <li><Link to="/privacy" className="hover:text-black transition-colors">{t('store.privacy.title')}</Link></li>
+              <li><Link to="/terms" className="hover:text-black transition-colors">{t('store.terms.title')}</Link></li>
+              <li><Link to="/delete-account" className="hover:text-black transition-colors">{t('store.delete.title')}</Link></li>
             </ul>
           </div>
         </div>

@@ -284,3 +284,6 @@ export { searchFoodDb, lookupFoodBarcode } from './foodSearch';
 
 // Meal photo -> foods + macros (Claude Haiku)
 export { analyzeFoodPhoto } from './foodPhoto';
+
+// Self-service account deletion (App Store 5.1.1(v), Google Play)
+export { deleteMyAccount } from './account';

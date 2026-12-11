@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { createHashRouter, RouterProvider, Routes, Route, Navigate } from 'react-router-dom';
 import { collection, onSnapshot, setDoc, doc, updateDoc, deleteDoc, query } from 'firebase/firestore';
-import { db } from './firebase';
+import { signOut } from 'firebase/auth';
+import { auth, db } from './firebase';
 import { useNotifications } from './hooks/useNotifications';
 
 import AppShell from './components/AppShell';
@@ -24,9 +25,11 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
 import ProfileSettings from './pages/ProfileSettings';
-import NotificationsSettings from './pages/NotificationsSettings';
 import BillingHistory from './pages/BillingHistory';
 import WorkoutSession from './pages/WorkoutSession';
+import PrivacyPolicy from './pages/legal/PrivacyPolicy';
+import TermsOfUse from './pages/legal/TermsOfUse';
+import DeleteAccountInfo from './pages/legal/DeleteAccountInfo';
 import Chat from './pages/Chat';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminUsers from './pages/admin/UserManagement';
@@ -163,6 +166,8 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setCurrentUser(null);
     setOriginalAdmin(null);
+    // End the Firebase session too, so the next person on this device starts signed out.
+    signOut(auth).catch(() => { /* already signed out */ });
   };
 
   const handleImpersonate = (user: User) => {
@@ -209,15 +214,19 @@ const App: React.FC = () => {
             <Route path="/login" element={<Login onLogin={setCurrentUser} />} />
             <Route path="/signup" element={<Signup onSignup={setCurrentUser} />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfUse />} />
+            <Route path="/delete-account" element={<DeleteAccountInfo currentUser={currentUser} />} />
             
             <Route path="/profile" element={isLoggedIn ? <Profile currentUser={currentUser!} courses={courses} /> : <Navigate to="/login" />} />
             <Route path="/profile/courses" element={isLoggedIn ? <MyCourses currentUser={currentUser} courses={courses} /> : <Navigate to="/login" />} />
             <Route path="/profile/messages" element={isLoggedIn ? <Chat currentUser={currentUser!} /> : <Navigate to="/login" />} />
             <Route path="/profile/nutrition" element={isLoggedIn ? <MealPlan currentUser={currentUser!} /> : <Navigate to="/login" />} />
             <Route path="/profile/vitals" element={isLoggedIn ? <UserDetails currentUser={currentUser!} /> : <Navigate to="/login" />} />
-            <Route path="/profile/settings" element={isLoggedIn ? <ProfileSettings currentUser={currentUser!} /> : <Navigate to="/login" />} />
-            <Route path="/profile/notifications" element={isLoggedIn ? <NotificationsSettings /> : <Navigate to="/login" />} />
-            <Route path="/profile/billing" element={isLoggedIn ? <BillingHistory /> : <Navigate to="/login" />} />
+            <Route path="/profile/settings" element={isLoggedIn ? <ProfileSettings currentUser={currentUser!} courses={courses} onLogout={handleLogout} /> : <Navigate to="/login" />} />
+            {/* The notification toggles did nothing (no push is sent yet), so the page was removed. */}
+            <Route path="/profile/notifications" element={<Navigate to="/profile/settings" replace />} />
+            <Route path="/profile/billing" element={isLoggedIn ? <BillingHistory currentUser={currentUser!} courses={courses} /> : <Navigate to="/login" />} />
             <Route path="/workout/:id" element={isLoggedIn ? <WorkoutSession courses={courses} currentUser={currentUser!} /> : <Navigate to="/login" />} />
 
             <Route path="/admin" element={currentUser?.role === UserRole.ADMIN ? <AdminLayout /> : <Navigate to="/" />}>
