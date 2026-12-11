@@ -48,6 +48,12 @@ const config: CapacitorConfig = {
       skipNativeAuth: true,
       providers: ['google.com'],
     },
+    NativePurchases: {
+      // Store transactions stay unfinished until the verifyPurchase function has
+      // checked them and granted the course (utils/purchases.ts finishes them).
+      // A purchase whose check failed is then delivered again on the next launch.
+      autoFinishTransactions: false,
+    },
   },
 };
 

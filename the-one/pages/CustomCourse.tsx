@@ -7,6 +7,7 @@ import { User, CustomDiscipline } from '../types';
 import { useT } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/translations';
 import { sportLabel } from './Courses';
+import { isNativeApp } from '../utils/purchases';
 
 interface CustomCourseProps {
   currentUser: User | null;
@@ -100,7 +101,8 @@ const CustomCourse: React.FC<CustomCourseProps> = ({ currentUser }) => {
                     <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <h3 className="text-2xl font-black font-display uppercase tracking-tight text-black group-hover:text-white transition-colors">{sportName(sport)}</h3>
-                        <span dir="ltr" className="text-xs font-black text-accent bg-accent/10 px-2 py-1 rounded group-hover:bg-accent group-hover:text-white transition-colors">${sport.price}</span>
+                        {/* In the app the store price is shown at checkout instead. */}
+                        {!isNativeApp() && <span dir="ltr" className="text-xs font-black text-accent bg-accent/10 px-2 py-1 rounded group-hover:bg-accent group-hover:text-white transition-colors">${sport.price}</span>}
                     </div>
                     <p className="text-sm font-medium text-neutral-500 group-hover:text-neutral-400 transition-colors leading-relaxed">
                         {getDesc(sport.id)}

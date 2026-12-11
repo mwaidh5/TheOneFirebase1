@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Course, User } from '../types';
 import LazyImage from '../components/LazyImage';
 import { useT } from '../i18n/I18nContext';
+import { isNativeApp } from '../utils/purchases';
 import type { TranslationKey } from '../i18n/translations';
 
 interface CoursesProps {
@@ -258,7 +259,7 @@ const Courses: React.FC<CoursesProps> = ({ courses, currentUser }) => {
                 <div className="p-10 flex flex-col flex-grow">
                   <div className="flex justify-between items-start mb-6">
                     <h3 className="text-black text-2xl font-bold font-display uppercase tracking-tight leading-tight">{course.title}</h3>
-                    <span className="font-black text-2xl whitespace-nowrap text-black font-display">{isOwned ? t('courses.active') : <span dir="ltr">${course.price}</span>}</span>
+                    <span className="font-black text-2xl whitespace-nowrap text-black font-display">{isOwned ? t('courses.active') : isNativeApp() ? null : <span dir="ltr">${course.price}</span>}</span>
                   </div>
                   <p className="text-neutral-500 text-sm leading-relaxed line-clamp-2 mb-10 font-medium flex-grow">{course.description}</p>
                   <div className="mt-auto flex items-center justify-between pt-6 border-t border-neutral-50">

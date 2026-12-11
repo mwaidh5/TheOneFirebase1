@@ -41,7 +41,10 @@ const CoachAddCourse: React.FC<AddCourseProps> = ({ library, courses, exerciseLi
     hasMealPlan: false,
     instructor: '', // Will be set on save if empty
     enrollmentCount: 0,
-    rating: 0
+    rating: 0,
+    // Store products are set by an admin; carried over so saving here keeps them.
+    iosProductId: '',
+    androidProductId: ''
   });
 
   const [weeks, setWeeks] = useState<WeekProgram[]>([
@@ -77,7 +80,9 @@ const CoachAddCourse: React.FC<AddCourseProps> = ({ library, courses, exerciseLi
           hasMealPlan: existing.hasMealPlan || false,
           instructor: existing.instructor || '',
           enrollmentCount: existing.enrollmentCount || 0,
-          rating: existing.rating || 0
+          rating: existing.rating || 0,
+          iosProductId: existing.iosProductId || '',
+          androidProductId: existing.androidProductId || ''
         });
         if (existing.weeks) setWeeks(existing.weeks);
         if (existing.mealPlan) setAttachedMealPlan(existing.mealPlan);

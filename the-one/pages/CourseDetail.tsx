@@ -5,17 +5,25 @@ import { COACHES } from '../constants';
 import { User, Course } from '../types';
 import { useT } from '../i18n/I18nContext';
 import { sportLabel } from './Courses';
+import StoreBuyPanel from '../components/StoreBuyPanel';
+import { courseProductId, isNativeApp } from '../utils/purchases';
+import { useEnrollmentSync } from '../hooks/useEnrollmentSync';
 
 interface CourseDetailProps {
   currentUser: User | null;
   courses: Course[];
+  /** Called with the refreshed user after an in-app purchase is granted. */
+  onUserUpdate?: (user: User) => void;
 }
 
-const CourseDetail: React.FC<CourseDetailProps> = ({ currentUser, courses }) => {
+const CourseDetail: React.FC<CourseDetailProps> = ({ currentUser, courses, onUserUpdate }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, lang } = useT();
   const course = courses.find(c => c.id === id);
+  // In the iOS / Android app courses are bought through the store (never the web checkout).
+  const inApp = isNativeApp();
+  useEnrollmentSync(currentUser, onUserUpdate);
 
   const isOwned = currentUser?.enrolledCourseIds?.includes(course?.id || '') || false;
 
@@ -118,6 +126,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ currentUser, courses }) => 
         <div className="w-full lg:w-5/12">
           <div className="sticky top-28 space-y-6">
             <div className="bg-white rounded-[3.5rem] p-10 border border-neutral-100 shadow-2xl space-y-10">
+                {!inApp && (
                 <div className="space-y-2 text-start">
                     <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest rtl:tracking-normal ms-1">{t('course_detail.investment')}</p>
                     <div className="flex items-baseline gap-3">
@@ -125,6 +134,7 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ currentUser, courses }) => 
                         <span className="text-sm font-black text-neutral-300 uppercase tracking-widest rtl:tracking-normal">{t('course.usd')}</span>
                     </div>
                 </div>
+                )}
 
                 <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
@@ -138,7 +148,15 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ currentUser, courses }) => 
                         </div>
                     </div>
 
-                    {!isOwned ? (
+                    {!isOwned && inApp ? (
+                        <StoreBuyPanel
+                          courseId={course.id}
+                          productId={courseProductId(course)}
+                          isFree={!(Number(course.price) > 0)}
+                          currentUser={currentUser}
+                          onSuccess={() => { /* useEnrollmentSync refreshes the user; the owned view replaces this panel */ }}
+                        />
+                    ) : !isOwned ? (
                         <button
                         onClick={() => navigate(`/checkout?courseId=${course.id}`)}
                         className="block w-full text-center py-6 bg-black text-white rounded-[2rem] font-black uppercase tracking-[0.2em] rtl:tracking-normal text-xs hover:bg-neutral-800 transition shadow-2xl hover:-translate-y-1"
