@@ -7,6 +7,8 @@ import { adminTranslations } from './dict/admin';
 import { builderTranslations } from './dict/builder';
 import { coachTranslations } from './dict/coach';
 import { appTranslations } from './dict/app';
+import { storeTranslations } from './dict/store';
+import { iapTranslations } from './dict/iap';
 
 export interface Entry { en: string; ar: string; }
 
@@ -896,6 +898,8 @@ export const translations = {
   ...builderTranslations,
   ...coachTranslations,
   ...appTranslations,
+  ...storeTranslations,
+  ...iapTranslations,
 } as const;
 
 export type TranslationKey = keyof typeof translations;

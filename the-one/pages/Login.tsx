@@ -3,12 +3,12 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserRole, User } from '../types';
 import { auth, db } from '../firebase';
-import { signInWithEmailAndPassword, signInWithPopup, signInWithCredential, GoogleAuthProvider } from 'firebase/auth';
-import { Capacitor } from '@capacitor/core';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { signInWithEmailAndPassword, type User as FirebaseUser } from 'firebase/auth';
 import { logEvent } from '../hooks/useLogEvent';
 import { useT } from '../i18n/I18nContext';
+import { ensureUserProfile } from '../utils/userProfile';
+import SocialSignIn from '../components/SocialSignIn';
+import LegalConsentNote from '../components/LegalConsentNote';
 
 interface LoginProps {
   onLogin: (user: User) => void;
@@ -130,33 +130,12 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     return true;
   };
 
-  const finalizeLogin = async (firebaseUser: any) => {
-    let role = UserRole.CLIENT;
-    let userData: User = {
-        id: firebaseUser.uid,
-        firstName: firebaseUser.displayName?.split(' ')[0] || 'User',
-        lastName: firebaseUser.displayName?.split(' ').slice(1).join(' ') || '',
-        email: firebaseUser.email || '',
-        role: role,
-        avatar: firebaseUser.photoURL || `https://picsum.photos/100/100?random=${firebaseUser.uid}`,
-        memberSince: new Date().getFullYear().toString(),
-        level: 'Athlete',
-    };
+  // Apple shares the user's name only on the first sign-in; keep it until the
+  // device-limit modal (if shown) lets the login finish.
+  const nameHintRef = React.useRef<string | undefined>(undefined);
 
-    try {
-      const userRef = doc(db, 'users', firebaseUser.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (userSnap.exists()) {
-        const data = userSnap.data();
-        role = data.role as UserRole;
-        userData = { ...userData, ...data, role };
-      } else {
-         await setDoc(userRef, userData);
-      }
-    } catch (err) {
-      console.error("Error syncing user to Firestore:", err);
-    }
+  const finalizeLogin = async (firebaseUser: FirebaseUser) => {
+    const { user: userData } = await ensureUserProfile(firebaseUser, nameHintRef.current);
 
     onLogin(userData);
 
@@ -176,7 +155,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     else navigate('/profile');
   };
 
-  const syncUserToFirestore = async (firebaseUser: any) => {
+  const syncUserToFirestore = async (firebaseUser: FirebaseUser, nameHint?: string) => {
+    nameHintRef.current = nameHint;
     // DEVICE LIMIT CHECK
     const canLogin = handleDeviceLimitCheck(firebaseUser);
     if (!canLogin) return; // Modal will handle the rest
@@ -262,45 +242,6 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setError('');
-    // Native app: use the Firebase Authentication plugin to get a Google
-    // credential, then sign into the Firebase JS SDK (our source of truth).
-    if (Capacitor.isNativePlatform()) {
-      setLoading(true);
-      try {
-        const result = await FirebaseAuthentication.signInWithGoogle();
-        const idToken = result.credential?.idToken;
-        if (!idToken) throw new Error('No Google credential returned');
-        const userCred = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
-        await syncUserToFirestore(userCred.user);
-      } catch (err: any) {
-        console.error('Native Google sign-in error:', err);
-        setError(err?.message ? t('app.auth.google_error_detail', { msg: err.message }) : t('auth.google_failed'));
-        setLoading(false);
-      }
-      return;
-    }
-    setLoading(true);
-    const provider = new GoogleAuthProvider();
-    try {
-      const result = await signInWithPopup(auth, provider);
-      await syncUserToFirestore(result.user);
-    } catch (err: any) {
-      console.error("Google login error:", err);
-      if (err.code === 'auth/unauthorized-domain') {
-        setError(t('auth.google_unauthorized'));
-      } else if (err.code === 'auth/popup-closed-by-user') {
-        setError(t('auth.google_cancelled'));
-      } else if (err.code === 'auth/network-request-failed') {
-        setError(t('app.auth.err_network'));
-      } else {
-        setError(t('auth.google_failed'));
-      }
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="flex-grow flex flex-col items-center justify-center p-6 bg-neutral-50 animate-in fade-in duration-700 relative">
       <div className="w-full max-w-md space-y-8">
@@ -313,14 +254,12 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         </div>
 
         <div className="bg-white p-10 rounded-[2.5rem] shadow-2xl border border-neutral-100 space-y-6">
-          <button
-            onClick={handleGoogleLogin}
+          <SocialSignIn
             disabled={loading || showDeviceLimitModal}
-            className="w-full py-4 bg-white border border-neutral-200 text-black rounded-2xl font-bold hover:bg-neutral-50 transition flex items-center justify-center gap-3 disabled:opacity-50"
-          >
-            <img src="/google.svg" alt="Google" className="w-5 h-5" />
-            {t('auth.sign_in_google')}
-          </button>
+            onBusy={setLoading}
+            onError={setError}
+            onSignedIn={syncUserToFirestore}
+          />
 
           <div className="flex items-center">
             <hr className="w-full border-neutral-200" />
@@ -414,6 +353,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               )}
             </button>
           </form>
+
+          <LegalConsentNote />
         </div>
 
         <p className="text-center text-sm font-medium text-neutral-400">

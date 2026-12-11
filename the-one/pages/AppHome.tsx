@@ -6,7 +6,7 @@ import { Course, CustomCourseRequest, User } from '../types';
 import LazyImage from '../components/LazyImage';
 import { useT } from '../i18n/I18nContext';
 import { readActiveSession, ActiveSession } from '../hooks/activeSession';
-import ResultsShowcase from '../components/ResultsShowcase';
+import { isNativeApp } from '../utils/purchases';
 
 interface HomepageProps {
   currentUser?: User | null;
@@ -231,7 +231,10 @@ const AppHome: React.FC<HomepageProps> = ({ currentUser, settings }) => {
                     <LazyImage src={course.image} alt={course.title} className="w-full h-full object-cover" displayWidth={500} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                     <span className="absolute top-3 start-3 bg-white/90 backdrop-blur text-black text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest">{course.category}</span>
-                    <span className="absolute bottom-3 end-3 text-white text-lg font-black font-display drop-shadow" dir="ltr">${course.price}</span>
+                    {/* Store apps show the App Store / Play price on the course page, never the website's $ price. */}
+                    {!isNativeApp() && (
+                      <span className="absolute bottom-3 end-3 text-white text-lg font-black font-display drop-shadow" dir="ltr">${course.price}</span>
+                    )}
                   </div>
                   <div className="p-4">
                     <h3 className="text-base font-black font-display uppercase tracking-tight text-black leading-tight line-clamp-2">{course.title}</h3>
@@ -248,9 +251,6 @@ const AppHome: React.FC<HomepageProps> = ({ currentUser, settings }) => {
             </div>
           )}
         </div>
-
-        {/* Athlete results — before/after + customer feedback (mockup data) */}
-        <ResultsShowcase />
 
         {/* Explore CTA for logged-out */}
         {!currentUser && (

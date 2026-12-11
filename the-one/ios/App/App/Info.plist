@@ -8,6 +8,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>The One Training uses the camera to scan food barcodes and photograph meals for calorie logging.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The One Training uses the microphone only when you record a video to send to your coach or for a program assessment.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>CFBundleURLTypes</key>

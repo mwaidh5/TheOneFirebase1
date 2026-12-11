@@ -7,6 +7,8 @@ import { User, Course } from '../types';
 import { CUSTOM_DISCIPLINES } from '../constants';
 import { logEvent } from '../hooks/useLogEvent';
 import { useT } from '../i18n/I18nContext';
+import StoreCheckout from '../components/StoreCheckout';
+import { isNativeApp } from '../utils/purchases';
 
 interface CheckoutProps {
   currentUser: User | null;
@@ -14,7 +16,9 @@ interface CheckoutProps {
   courses?: Course[];
 }
 
-const Checkout: React.FC<CheckoutProps> = ({ currentUser, onEnroll, courses = [] }) => {
+// Web checkout. NOTE: the payment here is still simulated (no real provider yet)
+// and enrolls for free; it is only ever used in a normal browser.
+const WebCheckout: React.FC<CheckoutProps> = ({ currentUser, onEnroll, courses = [] }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useT();
@@ -321,5 +325,11 @@ const Checkout: React.FC<CheckoutProps> = ({ currentUser, onEnroll, courses = []
     </div>
   );
 };
+
+// The iOS / Android app sells through the App Store / Google Play only: it must
+// never show the web checkout (store rules), and enrollments there are written
+// by the server after it verifies the store purchase.
+const Checkout: React.FC<CheckoutProps> = (props) =>
+  isNativeApp() ? <StoreCheckout {...props} /> : <WebCheckout {...props} />;
 
 export default Checkout;

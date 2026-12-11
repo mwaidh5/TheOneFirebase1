@@ -3,11 +3,15 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserRole, User } from '../types';
 import { auth, db } from '../firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, type User as FirebaseUser } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { logEvent } from '../hooks/useLogEvent';
 import { useT } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/translations';
+import { ensureUserProfile } from '../utils/userProfile';
+import { initialsAvatar } from '../utils/avatar';
+import SocialSignIn from '../components/SocialSignIn';
+import LegalConsentNote from '../components/LegalConsentNote';
 
 // Firebase Auth error code → user-facing message key.
 const signupErrorKey = (code?: string): TranslationKey => {
@@ -39,6 +43,26 @@ const Signup: React.FC<SignupProps> = ({ onSignup }) => {
     password: ''
   });
 
+  // Apple / Google: same profile doc as a Google sign-in from the login screen.
+  const handleSocialSignIn = async (firebaseUser: FirebaseUser, nameHint?: string) => {
+    const { user, created } = await ensureUserProfile(firebaseUser, nameHint);
+    onSignup(user);
+    logEvent({
+      type: created ? 'USER_SIGNUP' : 'USER_LOGIN',
+      title: created ? 'New Athlete Registered' : 'User Login',
+      description: created
+        ? `${user.firstName} ${user.lastName} (${user.email}) created an account.`
+        : `${user.firstName} ${user.lastName} signed in.`,
+      userId: user.id,
+      userName: `${user.firstName} ${user.lastName}`,
+      userEmail: user.email,
+      userAvatar: user.avatar,
+    });
+    if (user.role === UserRole.ADMIN) navigate('/admin');
+    else if (user.role === UserRole.COACH) navigate('/coach');
+    else navigate('/profile');
+  };
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -54,7 +78,7 @@ const Signup: React.FC<SignupProps> = ({ onSignup }) => {
         lastName: formData.lastName,
         email: user.email || '',
         role: UserRole.CLIENT,
-        avatar: `https://i.pravatar.cc/150?u=${user.uid}`,
+        avatar: initialsAvatar(formData.firstName, formData.lastName),
         memberSince: new Date().getFullYear().toString(),
         level: 'Athlete'
       };
@@ -102,6 +126,19 @@ const Signup: React.FC<SignupProps> = ({ onSignup }) => {
         </div>
 
         <form className="bg-white p-10 md:p-12 rounded-[2.5rem] shadow-2xl border border-neutral-100 space-y-8" onSubmit={handleSignup}>
+          <SocialSignIn
+            disabled={loading}
+            onBusy={setLoading}
+            onError={setError}
+            onSignedIn={handleSocialSignIn}
+          />
+
+          <div className="flex items-center">
+            <hr className="w-full border-neutral-200" />
+            <span className="px-4 text-xs font-bold text-neutral-400 uppercase">{t('auth.or')}</span>
+            <hr className="w-full border-neutral-200" />
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 text-start">
               <label className="text-[10px] font-black uppercase tracking-[0.2em] rtl:tracking-normal text-neutral-400 ms-1">{t('auth.first_name')}</label>
@@ -191,9 +228,7 @@ const Signup: React.FC<SignupProps> = ({ onSignup }) => {
             </button>
           </div>
 
-          <div className="text-[10px] font-bold text-neutral-300 uppercase leading-relaxed text-center px-4">
-            {t('auth.terms_full')}
-          </div>
+          <LegalConsentNote className="px-4" />
         </form>
 
         <p className="text-center text-sm font-medium text-neutral-400">

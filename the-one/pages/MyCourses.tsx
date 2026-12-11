@@ -8,15 +8,20 @@ import { COACHES } from '../constants';
 import LazyImage from '../components/LazyImage';
 import { useT } from '../i18n/I18nContext';
 import { sportLabel } from './Courses';
+import { RestorePurchasesButton } from '../components/StoreBuyPanel';
+import { useEnrollmentSync } from '../hooks/useEnrollmentSync';
 
 interface MyCoursesProps {
   currentUser?: User | null;
   courses?: Course[];
+  /** Called with the refreshed user after restored / recovered in-app purchases. */
+  onUserUpdate?: (user: User) => void;
 }
 
-const MyCourses: React.FC<MyCoursesProps> = ({ currentUser, courses = [] }) => {
+const MyCourses: React.FC<MyCoursesProps> = ({ currentUser, courses = [], onUserUpdate }) => {
   const navigate = useNavigate();
   const { t, lang } = useT();
+  useEnrollmentSync(currentUser, onUserUpdate);
   const [customRequests, setCustomRequests] = useState<CustomCourseRequest[]>([]);
   const [courseProgress, setCourseProgress] = useState<Record<string, { days: string[]; weeks: string[]; exercises: string[] }>>({});
 
@@ -110,10 +115,14 @@ const MyCourses: React.FC<MyCoursesProps> = ({ currentUser, courses = [] }) => {
           <h1 className="text-4xl md:text-5xl font-black tracking-tight text-black font-display uppercase">{t('mycourses.title')}</h1>
           <p className="text-neutral-400 font-medium max-w-xl">{t('mycourses.subtitle')}</p>
         </div>
-        <Link to="/courses" className="w-fit px-8 py-4 bg-neutral-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest rtl:tracking-normal hover:bg-black transition shadow-xl flex items-center gap-2">
-          <span className="material-symbols-outlined text-lg">explore</span>
-          {t('mycourses.browse_all')}
-        </Link>
+        <div className="flex flex-col items-start md:items-end gap-4">
+          <Link to="/courses" className="w-fit px-8 py-4 bg-neutral-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest rtl:tracking-normal hover:bg-black transition shadow-xl flex items-center gap-2">
+            <span className="material-symbols-outlined text-lg">explore</span>
+            {t('mycourses.browse_all')}
+          </Link>
+          {/* App only: re-check App Store / Google Play purchases (App Store requirement). */}
+          <RestorePurchasesButton currentUser={currentUser} className="max-w-xs" />
+        </div>
       </div>
 
       {/* Next session — continue straight into the upcoming workout */}

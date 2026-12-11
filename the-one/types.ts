@@ -60,6 +60,9 @@ export interface CustomDiscipline {
   price: number;
   assignedCoachId: string;
   diagnostics: DiagnosticTest[];
+  /** Optional store products for this discipline; default is the shared 'custom_program'. */
+  iosProductId?: string;
+  androidProductId?: string;
 }
 
 export interface DiagnosticTest {
@@ -193,6 +196,10 @@ export interface Course {
   weeks?: WeekProgram[];
   hasMealPlan: boolean;
   mealPlan?: MealPlan;
+  /** App Store product id (non-consumable) the course is sold under in the iOS app. */
+  iosProductId?: string;
+  /** Google Play product id (one-time, non-consumable) the course is sold under in the Android app. */
+  androidProductId?: string;
 }
 
 export interface MediaAsset {

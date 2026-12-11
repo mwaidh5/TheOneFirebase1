@@ -79,6 +79,27 @@ workflows:
             exit 1
           fi
           echo "Private key restored and validated."
+      - name: Enable Sign in with Apple on the App ID
+        # App.entitlements asks for com.apple.developer.applesignin, so the App
+        # ID must have the capability or the App Store profile won't match.
+        # Enabling it invalidates the old profile; the next step then creates a
+        # fresh one that includes it. Safe to re-run: if the bundle id can't be
+        # found or the capability is already on, the build carries on.
+        script: |
+          BUNDLE_RESOURCE_ID=$(app-store-connect bundle-ids list \
+            --bundle-id-identifier "com.theone.training" \
+            --strict-match-identifier \
+            --platform IOS \
+            --json 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["id"] if d else "")' 2>/dev/null || true)
+          if [ -z "$BUNDLE_RESOURCE_ID" ]; then
+            echo "Bundle id com.theone.training not found yet; fetch-signing-files --create will register it."
+            echo "WARNING: enable Sign in with Apple on it in the Apple Developer portal if signing fails."
+            exit 0
+          fi
+          app-store-connect bundle-ids enable-capabilities "$BUNDLE_RESOURCE_ID" \
+            --capability "Sign In with Apple" \
+            || echo "Could not enable Sign In with Apple (it may already be enabled) — continuing."
       - name: Fetch or create signing files
         # Reuses the cert tied to the persistent key, or creates it once.
         # Also (re)generates the App Store provisioning profile to match.
@@ -127,3 +148,84 @@ workflows:
         # Uploads the build to App Store Connect so it's available for INTERNAL
         # testers. No submit_to_testflight: that would trigger external beta
         # review, which requires the Test Information form to be filled in.
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Android: builds the signed .aab and uploads it to Google Play (internal
+  # testing track, as a DRAFT release). Manual only, like ios-testflight.
+  # The Android project is the-one/android. One-time owner setup is listed in
+  # the-one/android/README-RELEASE.md; in short, before the first run create:
+  #   1. Codemagic -> Team settings -> Code signing identities -> Android
+  #      keystores: upload (or generate) the upload keystore with reference
+  #      name exactly `theone_upload_key`.
+  #   2. Codemagic -> Team settings -> Global variables: a group named exactly
+  #      `google_play` with the SECURE variable GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+  #      (the full JSON key of a Google Cloud service account that has release
+  #      access to the app in Play Console -> Users and permissions).
+  #   3. The app com.theone.training in Play Console. Google refuses API uploads
+  #      until one bundle has been uploaded by hand, so the very first .aab
+  #      (from this workflow's artifacts) goes up through Play Console.
+  # ───────────────────────────────────────────────────────────────────────────
+  android-play:
+    name: Android – Google Play (internal)
+    instance_type: linux_x2
+    max_build_duration: 60
+    # No `triggering` block: the workflow only runs when started by hand.
+    environment:
+      android_signing:
+        # Codemagic keystore reference (see step 1 above). Codemagic exposes it
+        # to the build as CM_KEYSTORE_PATH / CM_KEYSTORE_PASSWORD / CM_KEY_ALIAS
+        # / CM_KEY_PASSWORD, which the-one/android/app/build.gradle signs with.
+        - theone_upload_key
+      groups:
+        # Holds GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (see step 2 above).
+        - google_play
+      node: 22
+      java: 21
+      vars:
+        PACKAGE_NAME: "com.theone.training"
+        ANDROID_PROJECT: "the-one/android"
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          cd the-one
+          npm ci
+      - name: Build web assets (Vite)
+        script: |
+          cd the-one
+          npm run build
+      - name: Capacitor sync Android
+        script: |
+          cd the-one
+          npx cap sync android
+      - name: Point Gradle at the Android SDK
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/$ANDROID_PROJECT/local.properties"
+      - name: Build signed .aab
+        # Google Play rejects a versionCode it has already seen. Use one above the
+        # highest build on any Play track; before the app has any build on Play
+        # (or if the lookup fails) fall back to Codemagic's own build counter.
+        # versionName stays as set in app/build.gradle (matches iOS).
+        script: |
+          LATEST=$(google-play get-latest-build-number \
+            --package-name "$PACKAGE_NAME" \
+            --tracks internal,alpha,beta,production 2>/dev/null || true)
+          case "$LATEST" in
+            ''|*[!0-9]*) NEW=$BUILD_NUMBER ;;
+            *) NEW=$((LATEST + 1)) ;;
+          esac
+          echo "versionCode set to $NEW"
+          cd "$ANDROID_PROJECT"
+          chmod +x gradlew
+          ./gradlew bundleRelease -PversionCode="$NEW"
+    artifacts:
+      - the-one/android/app/build/outputs/**/*.aab
+      - the-one/android/app/build/outputs/**/mapping.txt
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        # Draft: the release is created on the internal track but not rolled
+        # out; open Play Console -> Testing -> Internal testing to review and
+        # start the rollout. (Required anyway while the app is still a draft
+        # app that has never been reviewed.)
+        submit_as_draft: true
